@@ -59,3 +59,17 @@ Will take
 **Response**
 
 The response will show all the matching records in a timeline.
+
+# `show_debuglog()`
+
+**Request**
+
+Will take
+* app ID
+* module ID
+* log level
+* optional: one trace ID
+
+**Response**
+
+Will return all matching log entries
