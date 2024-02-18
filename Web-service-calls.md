@@ -21,6 +21,8 @@ Will return a result set of all matching records. This will search both activity
 
 This call will pull out all logs which show activities with an unusual fromIP. The selection criterion of what is "unusual" is just statistical. The system may choose to select all IP addresses which each account for less than 1% of requests as "unusual".
 
+***THE EXACT ALGO FOR THIS UNUSUAL SELECTION WILL NEED TO BE SPECIFIED***
+
 **Request**
 
 Will take
@@ -63,6 +65,8 @@ Will take
 The response will show all the matching records in a timeline.
 
 # `show_debuglog()`
+
+***AUTHZ FOR THIS WILL PROBABLY NEED TO BE SOURCE IP BASED, NOT CAPABILITY BASED. WILL WE SUPPORT UNAUTHENTICATED ACCESS TO THIS WSC FROM AN AUTHORIZED IP ADDRESS?***
 
 **Request**
 
