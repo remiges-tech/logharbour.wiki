@@ -1,5 +1,7 @@
 This is the list of web service calls which LogHarbour will support.
 
+***FURTHER DETAILS NEEDED: APP-LEVEL AUTH SUPPORT, WHAT AUTHORIZATION RULES WILL APPLY, EXACT FORMAT OF DATA RETURNED, ETC***
+
 # `show_activitylog()`
 
 This call will pull out all activities performed on a specific object instance or by a specific user, for a specific number of days time window in the past starting backwards from now.
