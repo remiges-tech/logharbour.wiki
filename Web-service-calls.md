@@ -245,14 +245,31 @@ When the optional `Field` parameter is provided, the service filters the change 
 
 ***AUTHZ FOR THIS WILL PROBABLY NEED TO BE SOURCE IP BASED, NOT CAPABILITY BASED. WILL WE SUPPORT UNAUTHENTICATED ACCESS TO THIS WSC FROM AN AUTHORIZED IP ADDRESS?***
 
-**Request**
+## Request
+- **App** (required): The application identifier
+- **Module** (required): The module identifier within the application
+- **Pri** (required): The low watermark priority level. Log entries with this priority or higher will be returned.
+- **TraceId** (optional): A specific trace identifier 
 
-Will take
-* app ID
-* module ID
-* log level
-* optional: one trace ID
+## Response
+The response will contain debug log entries that match the request criteria:
 
-**Response**
+```json
+{
+  "debugLogs": [
+    {
+      "When": "YYYY-MM-DDTHH:MM:SSZ",
+      "App": "Application identifier",
+      "Module": "Module identifier",
+      "Pri": "Log level",
+      "Msg": "Descriptive message about the debug information",
+      "TraceId": "Optional trace identifier if applicable",
+      // All the fields in the log entry
+      "Data": {
+      }
+    }
+  ]
+}
+```
 
-Will return all matching log entries
+### Errors
