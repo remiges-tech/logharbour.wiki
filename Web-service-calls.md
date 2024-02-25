@@ -6,16 +6,94 @@ This is the list of web service calls which LogHarbour will support.
 
 This call will pull out all activities performed on a specific object instance or by a specific user, for a specific number of days time window in the past starting backwards from now.
 
-**Request**
+## Request
 
-Will take
-* app ID
-* either username or a combo of (objclass, objinstanceID)
-* the number of days to cast the net back in time
+### Parameters
+- **App** (required): The application identifier
+- **Who** (optional): The user identifier who performed the activity.
+- **Class** (optional): Class of the object on which the activity was performed.
+- **InstanceId** (optional): Instance ID of the object on which the activity was performed.
+- **Days** (required): The number of days to look back into the logs from the current date and time.
+- **Search_After_Timestamp** (optional): The timestamp from the last log entry of the previous batch. This should be used along with `Search_After_DocId` to fetch the next set of logs.
+- **Search_After_DocId** (optional): The document ID from the last log entry of the previous batch. This ensures accurate pagination by specifying the exact point in the log sequence to continue fetching from.
 
-**Response**
+We'll start with the initial request and then show what a follow-up request would look like to paginate for more logs.
 
-Will return a result set of all matching records. This will search both activity logs and data-change logs, and merge them into a single timeline.
+#### Initial Request 
+
+This is the first request to fetch the most recent activity logs without using "search after" parameters, as we are starting fresh:
+
+```json
+{
+	"App": "OnlineStore",  
+	"Who": "jim",  
+	"Class": "Order", 
+	"InstanceId": "456", 
+	"Days": 7 
+}
+```
+
+- **App**: Mandatory. Specifies the application from which to retrieve logs.
+- **Who**: Optional. Specifies the user who performed the activities.
+- **Class** and **InstanceId**: Optional. Specifies the class of the object and the ID of the instance on which the activity was performed.
+- **Days**: Mandatory. Specifies the number of days back from the current date to fetch logs.
+
+#### Follow-up Request 
+
+Assuming the last log entry from the initial batch had a timestamp of `"2023-02-25T14:00:00Z"` and a document ID of `"abc123"`, the follow-up request to fetch the next set of logs would include the "search after" parameters:
+
+```json
+{
+	"App": "OnlineStore", 
+	"Who": "jim", 
+	"Class": "Order", 
+	"InstanceId": "456",
+	"Days": 7, 
+	"Search_After_Timestamp": "2023-03-20T13:00:00Z", 
+	"Search_After_DocId": "Ux19bhs..."
+}
+```
+
+- **Search_After_Timestamp** and **Search_After_DocId**: These new parameters are used to indicate the point in the log sequence from which to continue fetching logs. They are from the last log entry received in the previous request.
+
+#### Validations
+
+- The **App** and **Days** parameters are mandatory to ensure that the query is properly scoped.
+- The **Search_After_Timestamp** and **Search_After_DocId** must be used together if provided. They serve as the pagination cursor and ensure that subsequent requests fetch logs sequentially without overlap or omission.
+
+## Response
+
+The response will contain the result set of all matching records. This will search both activity logs and data-change logs, and merge them into a single timeline.
+
+```json
+{
+  "logs": [
+    {
+      "When": "...",
+      "Who": "jim",
+      "App": "OnlineStore",
+      "System": "server1",
+      "Module": "Orders",
+      "Op": "Update",
+      "Type": "A",
+      "Class": "Order",
+      "InstanceId": "456",
+      "Status": "Success",
+      "Error": "...",
+      "RemoteIP": "...",
+      "Msg": "Order updated successfully",
+      "Data": {
+        
+      }
+    }
+  ]
+}
+```
+
+#### Errors
+- **app_not_found**: The specified application identifier does not exist or is not recognized.
+- **invalid_days**: The number of days specified is not a valid integer or is out of the acceptable range.
+
 
 # `show_unusualIPlog()`
 
