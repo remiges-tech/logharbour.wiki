@@ -199,17 +199,47 @@ The response will be a JSON object containing an array of log entries that meet 
 
 This call will show the data change history of an object by pulling out all log entries, either for an entire object or for one field of the object.
 
-**Request**
+## Request 
+- **App** (required): The application identifier
+- **Class** (optional): Class of the object on which the activity was performed.
+- **InstanceId** (optional): Instance ID of the object on which the activity was performed.
+- **Field** (optional): The specific field name within the object for which change history is requested. 
+- **Days** (required): The number of days to look back into the logs from the current date and time.
 
-Will take
-* app ID
-* object class and instance ID
-* optional: field name
-* optional: number of days to cast net backwards
+## Response
+The response will include a timeline of log entries detailing the history of data changes for the specified object or field:
 
-**Response**
 
-The response will show all the matching records in a timeline.
+```json
+{
+    "logs": [
+        {
+            "When": "...",
+            "Who": "...",
+            "App": "...",
+            "RemoteIP": "...",
+            "Type": "...",
+            "Msg": "...",
+            "Data": {
+                "entity": "User",
+                "op": "Update",
+                "changes": [
+                    {
+                        "field": "email",
+                        "old_value": "oldEmail@example.com",
+                        "new_value": "newEmail@example.com"
+                    }
+                ]
+            }
+        }
+    ]
+}
+```
+#### Filtering by Field Name
+When the optional `Field` parameter is provided, the service filters the change history to include only those logs where the specified field was altered. 
+
+### Errors
+
 
 # `show_debuglog()`
 
