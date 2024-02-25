@@ -14,8 +14,8 @@ This call will pull out all activities performed on a specific object instance o
 - **Class** (optional): Class of the object on which the activity was performed.
 - **InstanceId** (optional): Instance ID of the object on which the activity was performed.
 - **Days** (required): The number of days to look back into the logs from the current date and time.
-- **Search_After_Timestamp** (optional): The timestamp from the last log entry of the previous batch. This should be used along with `Search_After_DocId` to fetch the next set of logs.
-- **Search_After_DocId** (optional): The document ID from the last log entry of the previous batch. This ensures accurate pagination by specifying the exact point in the log sequence to continue fetching from.
+- **Search_After_Timestamp** (optional): The timestamp from the last log entry of the previous batch. This should be used along with `Search_After_DocId` to fetch the next set of logs. This will be present in all the log retrieval related web services. 
+- **Search_After_DocId** (optional): The document ID from the last log entry of the previous batch. This ensures accurate pagination by specifying the exact point in the log sequence to continue fetching from. This will be present in all the log retrieval related web services. 
 
 We'll start with the initial request and then show what a follow-up request would look like to paginate for more logs.
 
@@ -54,12 +54,12 @@ Assuming the last log entry from the initial batch had a timestamp of `"2023-02-
 }
 ```
 
-- **Search_After_Timestamp** and **Search_After_DocId**: These new parameters are used to indicate the point in the log sequence from which to continue fetching logs. They are from the last log entry received in the previous request.
+- **Search_After_Timestamp** and **Search_After_DocId**: These new parameters are used to indicate the point in the log sequence from which to continue fetching logs. They are from the last log entry received in the previous request. 
 
 #### Validations
 
 - The **App** and **Days** parameters are mandatory to ensure that the query is properly scoped.
-- The **Search_After_Timestamp** and **Search_After_DocId** must be used together if provided. They serve as the pagination cursor and ensure that subsequent requests fetch logs sequentially without overlap or omission.
+- The **Search_After_Timestamp** and **Search_After_DocId** must be used together if provided. 
 
 ## Response
 
@@ -93,6 +93,7 @@ The response will contain the result set of all matching records. This will sear
 #### Errors
 - **app_not_found**: The specified application identifier does not exist or is not recognized.
 - **invalid_days**: The number of days specified is not a valid integer or is out of the acceptable range.
+- **pagination_error**: An error occurred during the pagination process, possibly due to incorrect Search_After_Timestamp or Search_After_DocId. This will be present in all the log retrieval related requests. 
 
 
 # `show_unusualIPlog()`
@@ -192,6 +193,7 @@ The response will be a JSON object containing an array of log entries that meet 
 ```
 
 ### Errors
+- **invalid_priority**: The specified low watermark priority level is invalid or not recognized.
 
 
 
@@ -273,3 +275,4 @@ The response will contain debug log entries that match the request criteria:
 ```
 
 ### Errors
+- **invalid_priority**: The specified low watermark priority level is invalid or not recognized.
