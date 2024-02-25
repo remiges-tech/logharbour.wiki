@@ -258,12 +258,12 @@ The response will contain debug log entries that match the request criteria:
 {
   "debugLogs": [
     {
-      "When": "YYYY-MM-DDTHH:MM:SSZ",
-      "App": "Application identifier",
-      "Module": "Module identifier",
-      "Pri": "Log level",
-      "Msg": "Descriptive message about the debug information",
-      "TraceId": "Optional trace identifier if applicable",
+      "When": "...",
+      "App": "...",
+      "Module": "...",
+      "Pri": "...",
+      "Msg": "...",
+      "TraceId": "...",
       // All the fields in the log entry
       "Data": {
       }
