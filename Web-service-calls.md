@@ -99,17 +99,63 @@ The response will contain the result set of all matching records. This will sear
 
 This call will pull out all logs which show activities with an unusual fromIP. The selection criterion of what is "unusual" is just statistical. The system may choose to select all IP addresses which each account for less than 1% of requests as "unusual".
 
-***THE EXACT ALGO FOR THIS UNUSUAL SELECTION WILL NEED TO BE SPECIFIED***
+## Request 
+- **App** (required): The application identifier
+- **Days** (required): The number of days to look back into the logs from the current date and time.
 
-**Request**
+## Response 
 
-Will take
-* app ID
-* number of days to cast net backwards
+The response will contain a result set of all matching records which have their sources as unusual IP addresses. This will search both activity logs and data-change logs and merge into a single timeline.
 
-**Response**
+```json
+{
+  "status": "success",
+  "logs": [
+    {
+      "When": "...",
+      "Who": "...",
+      "App": "...",
+      "RemoteIP": "...",
+      "Type": "...",
+      "Msg": "...",
+      // Other fields from the document
+      "Data": {
+      }
+    }
+  ]
+}
+```
 
-Will return a result set of all matching records which have their sources as unusual IP addresses. This will search both activity logs and data-change logs and merge into a single timeline.
+### Processing
+
+```
+function findUnusualIPLogs(appID, days):
+    // Step 1: Aggregate logs by IP and count occurrences
+    aggregateLogsByIP(appID, days)
+    
+    // Step 2: Calculate total number of logs to find what 1% represents
+    totalLogs = calculateTotalLogs()
+    onePercentThreshold = totalLogs * 0.01
+
+    // Step 3: Identify IPs with log counts less than the 1% threshold
+    unusualIPs = []
+    for each IP in aggregatedLogs:
+        if IP.count < onePercentThreshold:
+            unusualIPs.add(IP.address)
+
+    // Step 4: Fetch detailed logs for identified unusual IPs
+    unusualIPLogs = []
+    for each IP in unusualIPs:
+        logs = fetchLogsForIP(IP, appID, days)
+        unusualIPLogs.append(logs)
+
+    return unusualIPLogs
+
+```
+
+### Errors 
+
+
 
 # `show_highprilog()`
 
