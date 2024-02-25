@@ -161,16 +161,39 @@ function findUnusualIPLogs(appID, days):
 
 This call will pull out all log entries of priority higher than a certain low watermark.
 
-**Request**
+## Request Parameters
+- **App** (required): The application identifier
+- **Pri** (required): The low watermark priority level. Log entries with this priority or higher will be returned.
+- **Days** (required): The number of days to look back into the logs from the current date and time.
 
-Will take
-* app ID
-* low watermark priority level
-* number of days to cast net backwards
+## Response 
 
-**Response**
+The response will contain all log entries whose priorities are equal to or higher than the priority in the request. For example, if `Pri` is `warn`, then include `warn`, `err`, `crit`, and `sec` levels. Priority levels are described [here](https://github.com/remiges-tech/logharbour/wiki/The-logging-system#the-systemlog-table)
 
-Will return all log entries whose priorities are equal to or higher than the priority in the request.
+The response will be a JSON object containing an array of log entries that meet the specified priority criteria:
+
+```json
+{
+  "status": "success",
+  "logs": [
+    {
+      "When": "...",
+      "Who": "...",
+      "App": "...",
+      "RemoteIP": "...",
+      "Type": "...",
+      "Msg": "...",
+      // Other fields from the document
+      "Data": {
+      }
+    }
+  ]
+}
+```
+
+### Errors
+
+
 
 # `show_datachange()`
 
