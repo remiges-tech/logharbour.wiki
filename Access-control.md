@@ -73,4 +73,99 @@ A typical WSC will go through the following checks to decide authorization for a
 
 Then get into the actual performance of the operation.
 
-Thus, three lookups are required. One is an inter-service WSC, and the other two are database lookups. Therefore, one or two Go packages must be developed to ferry these lookups through a caching layer. It is a good idea to cache the results of these lookups inside the functions in private in-memory caches, so that lookups may be speeded up.
+Thus, three lookups are required. One is an inter-service WSC, and the other two are database lookups.
+
+It is expected that web service calls to LogHarbour will be infrequent, therefore the authorisation checks may not need a caching layer. However, if lookups on activity logs and data-change logs are done as part of business applications, then their frequency may increase, in which case a caching layer to cache these lookups will be beneficial.
+
+## Master "tables" for authorisation
+
+LogHarbour will store various datasets in its ElasticSearch database, in an index separate from the index used for logs. (An "index" in ElasticSearch is the RDB equivalent of a "table".)
+
+This index will contain records of various structures, therefore it will use a uniform outer structure with the following fields:
+* `id`: the document ID or record ID for the record
+* `type`: a value which will be one of `R` (for realm), `A` (for app), `C` (for capgrant) and `D` (for deactivated)
+* `data`: a JSON block containing the actual data
+
+The various record types will have their different data structures, as given below.
+
+### Realm (R) records
+
+* `id`: an automatically incremented mandatory unique integer
+* `shortname`: mandatory, unique, a one-word string, always in lower-case, following the syntactic rules of identifiers in modern PL
+* `longname`: mandatory, a descriptive string
+* `setby`: mandatory, string
+* `setat`: mandatory, timestamp
+* `payload`: mandatory, JSONB, carrying all sorts of information about the history and geography of this realm. Crux does not use this information, other than to engage with the IMS, which is the master module for realms.
+
+### Application (A) records
+
+* `id`: an automatically incremented mandatory unique integer
+* `realm`: the value of the `realm.shortname` column to which this app belongs
+* `shortname`: mandatory, a one-word string, all lower-case, following the syntactic rules of identifiers in modern PL
+* `longname`: mandatory, a descriptive string
+* `setby`: mandatory, string
+* `setat`: mandatory, timestamp
+
+The name `logharbour` will not be present in any record -- it is reserved for logs generated internally by LogHarbour operations.
+
+### Capgrant (C) records
+
+* `id`: mandatory, internally generated auto-incrementing integer, unique key
+* `realm`: mandatory, string, the realm ID
+* `user`: mandatory, the user ID who owns the capability. Always lower-case.
+* `app`: the app name, in case this capability is an app-level one. Will be NULL for realm-level capabilities. Will be lower-case.
+* `class`: optional. If present, it will be a lower-case one-word string naming a class of objects for whose records this capability is being granted. If this field is absent, then it will mean that the capability applies to all classes of objects. Both activity logs (often) and data-change logs (always) have class of object as an attribute.
+* `cap`: mandatory, string, the capability name. Always lower-case.
+* `from`: timestamp, may be NULL. If present, it indicates a start time after which this record will be active.
+* `to`: timestamp, may be NULL. If present, it indicates an expiry timestamp for this record.
+* `setat`: mandatory, timestamp, the time at which the `capGrant()` was called
+* `setby`: mandatory, user ID of the user who did the `capGrant()` call. Always lower-case.
+
+Any revocations of cap-grants must be reported in full to the data-change log, with application ID as `logharbour`, reproducing the entire record which is being deleted, with all its fields.
+
+### Deactivated (D) records
+
+* `id`: mandatory, unique, auto-incremented integer
+* `realm`: mandatory, string, the realm ID
+* `user`: optional, string, the user ID of a deactivated user, may be NULL for realm-level deactivation
+* `deactby`: mandatory, string, the user ID which called the `deactivate()` or `userDeactivate()` call
+* `deactat`: mandatory, timestamp, the time at which the deactivation happened
+
+Both `deactivate()` and `userDeactivate()` will create records in this table; `activate()` and `userActivate()` will remove them.
+
+## The management interface
+
+Every LogHarbour installation will have a management interface (a set of screens) which will allow a human operator to manage the master data which controls authorisation. These screens will use web service calls to manage the data store. In addition, business applications which integrate log displays and change history in their business operations will make web service calls to pull out data from the repository, and these calls will also be authorised before they can access the database.
+
+If change-log history is integrated into the reports and screens of a business application which uses LogHarbour, and if there is a large user base of such applications, then there could be potentially hundreds of `A` records and thousands of `C` records in the master tables of LogHarbour.
+
+## API for authorisation data management
+
+The web service calls will form a set very similar to those used by Remiges Crux: https://github.com/remiges-tech/crux/wiki/API-For-Overall-Management and therefore only their names are listed below.
+
+The extra parameter here is the `class` attribute of a `C` record. There is no equivalent for Crux.
+
+### Realm management
+
+There will be no API for realm management. Records of `R` type will be inserted into the master table programmatically by direct access to the data store without any REST API. This is identical to the approach followed by Crux.
+
+### App management
+
+* `appNew()`
+* `appUpdate()`
+* `appDelete()`
+* `appList()`
+
+### Managing capability assignments
+
+* `capGrant()`
+* `capRevoke()`
+* `capList()`
+* `capGet()`
+
+### Activating and deactivating various things
+
+* `userActivate()`
+* `userDeactivate()`
+* `Activate()`
+* `Deactivate()`
