@@ -121,8 +121,11 @@ func LogHarbour.writeDebugLog(token, app string, data any) (err error)
 This function will be used by the business application code to write a log entry in the debug log.
 
 ### `appNew()`
+
 ``` golang
 func LogHarbour.appNew(token, app string
+```
+
 * `appUpdate()`
 * `appDelete()`
 * `appList()`
