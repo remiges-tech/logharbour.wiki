@@ -106,27 +106,6 @@ This call will pull out all logs which show activities with an unusual fromIP. T
 
 ## Response 
 
-The response will contain a result set of all matching records which have their sources as unusual IP addresses. This will search both activity logs and data-change logs and merge into a single timeline.
-
-```json
-{
-  "status": "success",
-  "logs": [
-    {
-      "when": "...",
-      "who": "...",
-      "app": "...",
-      "remoteIP": "...",
-      "type": "...",
-      "msg": "...",
-      // Other fields from the document
-      "data": {
-      }
-    }
-  ]
-}
-```
-
 ### Processing
 
 ```
@@ -152,6 +131,29 @@ function findUnusualIPLogs(appID, days):
 
     return unusualIPLogs
 
+```
+
+### Response Format
+
+The response will contain a result set of all matching records which have their sources as unusual IP addresses. This will search both activity logs and data-change logs and merge into a single timeline.
+
+```json
+{
+  "status": "success",
+  "logs": [
+    {
+      "when": "...",
+      "who": "...",
+      "app": "...",
+      "remoteIP": "...",
+      "type": "...",
+      "msg": "...",
+      // Other fields from the document
+      "data": {
+      }
+    }
+  ]
+}
 ```
 
 ### Errors 
