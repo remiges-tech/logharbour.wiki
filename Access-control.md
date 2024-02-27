@@ -45,6 +45,7 @@ This is the list of capabilities LogHarbour supports:
 * **`activitylogs`**: allows the user to extract log entries from the activity log of the system. App-level capability.
 * **`datachglogs`**: allows the user to extract log entries from the data-change log of the system. App-level capability.
 * **`debuglogs`**: allows the user to extract debug log entries.
+* **`writelogs`**: allows the user to insert log entries into any of the logs
 
 None of the capabilities imply any other capability, they are all orthogonal to each other. Of course, in reality, any user with the `root` capability can grant himself or herself any other capability, therefore this capability indirectly imply the potential to own all the others. The most fundamental operation performed on a LogHarbour instance is writing log entries into its repository, and this operation does not need any capability or access rights. The capabilities are only applicable for the web service calls.
 
@@ -104,31 +105,46 @@ This function will update the apps and capabilities associated with an existing 
 ``` golang
 func LogHarbour.writeActivityLog(token, app string, data any) (err error)
 ```
-This function will be used by the business application code to write a log entry in the activity log.
+This function will be used by the business application code to write a log entry in the activity log. The client ID must have `writelogs` capability for the `app` for which the entry is being inserted.
 
 ### `writeDataChgLog()`
 
 ``` golang
 func LogHarbour.writeDataChgLog(token, app string, data any) (err error)
 ```
-This function will be used by the business application code to write a log entry in the data-change log.
+This function will be used by the business application code to write a log entry in the data-change log.  The client ID must have `writelogs` capability for the `app` for which the entry is being inserted.
 
 ### `writeDebugLog()`
 
 ``` golang
 func LogHarbour.writeDebugLog(token, app string, data any) (err error)
 ```
-This function will be used by the business application code to write a log entry in the debug log.
+This function will be used by the business application code to write a log entry in the debug log. The client ID must have `writelogs` capability for the `app` for which the entry is being inserted.
 
 ### `appNew()`
 
 ``` golang
-func LogHarbour.appNew(token, app string
+func LogHarbour.appNew(token, appshortname, applongname string) (err error)
 ```
+This function will be used by a business application to add a new `app` to its realm. The client ID must have `root` capability. The shortname of the app must be unique in the realm.
 
-* `appUpdate()`
-* `appDelete()`
-* `appList()`
+### `appUpdate()`
+``` golang
+func LogHarbour.appUpdate(token, applongname string) (err error)
+```
+This function will be used by a business application to update the long name of `app`. The client ID must have `root` capability.
+
+### `appDelete()`
+``` golang
+func LogHarbour.appDelete(token, app string) (err error)
+```
+This function will be used by a business application to delete `app` by specifying its shortname. The client ID must have `root` capability.
+
+### `appList()`
+``` golang
+func LogHarbour.appList(token) (apps []string, err error)
+```
+This function will be used by a business application to retrieve the list apps under a realm. The client ID must have `root` capability.
 
 ### Managing capability assignments
 
