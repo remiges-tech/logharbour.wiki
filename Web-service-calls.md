@@ -37,7 +37,6 @@ This is the first request to fetch the most recent activity logs without using "
 - **who**: Optional. Specifies the user who performed the activities.
 - **class** and **instance_id**: Optional. Specifies the class of the object and the ID of the instance on which the activity was performed.
 - **days**: Mandatory. Specifies the number of days back from the current date to fetch logs.
-```
 
 #### Follow-up Request 
 
@@ -53,7 +52,7 @@ Assuming the last log entry from the initial batch had a timestamp of `"2023-02-
 	"search_after_timestamp": "2023-02-25T14:00:00Z", 
 	"search_after_doc_id": "Ux19bhs..."
 }
-
+```
 
 - **search_after_timestamp** and **search_after_doc_id**: These new parameters are used to indicate the point in the log sequence from which to continue fetching logs. They are from the last log entry received in the previous request. 
 
