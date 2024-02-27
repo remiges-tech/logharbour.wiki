@@ -18,29 +18,39 @@ The right to do something on a LogHarbour system is called a "capability". LogHa
 
 Note that the most fundamental operation performed on a LogHarbour instance is writing log entries into its repository, and this operation does not need any capability or access rights.
 
+## Human users and non-human "clients"
+
+Two types of entities connect to LogHarbour and perform operations on it. One type are human users. The other type are software applications. A human user has a username and password, and logs in using the login screen of the user management system. Once a human user logs in, his or her JWT is used to authenticate subsequent accesses to the LogHarbour web service calls.
+
+Human users directly use LogHarbour only for administration purposes, defining master data like apps and granting capabilities, activating or deactivating a user, *etc*. The more frequent accesses to LogHarbour are done by business applications, for writing logs and extracting log entries from the LogHarbour repository. If a business application has a thousand users, it is not necessary for all thousand user records to be mirrored in the LogHarbour user registry and assigned capabilities to operate on the log entries. In that case, LogHarbour allows a business application to create a token for a "client", which is a pseudo-user. Physically, a client token is an opaque string, which identifies an entity (*e.g.* a software application) which has the right to perform operations on a LogHarbour repository. A client has certain capabilities. If a software application shares the client token with another software application, then the second application too can access LogHarbour with the capabilities of the client. If a human user manages to steal a client token, he may be able to write software which will access LogHarbour with the same capabilities. Therefore, client tokens are not to be displayed or made accessible openly.
+
 ## How a LogHarbour instance is bootstrapped
 
 At the most fundamental level, LogHarbour is all about writing logs from one or more servers into a central LogHarbour repository -- everything else are wrappers. All log entries belong to one app or other. Users and apps belong to realms -- these are N-to-1 relationships.
 
 Therefore, when the LogHarbour API is first used by a new organisation:
 * this organisation must have a realm already defined,
-* one user belonging to this realm already defined in the identity and access management system (IAM) which LogHarbour is using, and
+* one user belonging to this realm must be defined in the identity and access management system (IAM) which LogHarbour is using, and
 * one record in the `capgrant` table for this user, giving this user the `root` capability
 
 This is the starting point. From this point, this one user can make web service calls to create apps under her realm, and give users access to these apps. Others can then start querying the data in the LogHarbour repository.
+
+The user with the `root` capability can also make a function call to LogHarbour using its client library, and create client tokens for additional access by software applications. A command-line utility is part of the LogHarbour product suite, which can make the function call and generate client tokens. These client tokens can then be embedded in the business applications which use LogHarbour, for writing log entries and querying old entries.
 
 ## The list of capabilities
 
 This is the list of capabilities LogHarbour supports:
 * **`root`**: Everything which the LogHarbour API allows any user to do will be permitted for a user with this capability. This applies to a realm.
-* **`report`**:  allows the user to extract information, pull out reports, get lists of records, from the system. Realm-level capability.
-* **`activitylogs`**: allows the user to extract log entries from the activity log of the system. This is an **app-level capability**, *i.e.* this capability will apply only for one or more apps.
-* **`datachglogs`**: allows the user to extract log entries from the data-change log of the system. This is an app-level capability.
+* **`report`**:  allows the user to extract information, pull out reports, get lists of records, from the system.
+* **`activitylogs`**: allows the user to extract log entries from the activity log of the system. App-level capability.
+* **`datachglogs`**: allows the user to extract log entries from the data-change log of the system. App-level capability.
 * **`debuglogs`**: allows the user to extract debug log entries.
 
 None of the capabilities imply any other capability, they are all orthogonal to each other. Of course, in reality, any user with the `root` capability can grant himself or herself any other capability, therefore this capability indirectly imply the potential to own all the others. The most fundamental operation performed on a LogHarbour instance is writing log entries into its repository, and this operation does not need any capability or access rights. The capabilities are only applicable for the web service calls.
 
 There are no capabilities which allow a user to create other user accounts, delete user accounts, *etc*. This is because user management is not part of the functional scope of LogHarbour. Users will need to be managed in an identity  management system and LogHarbour will use its services.
+
+The capabilities are associated with human users as well as clients. Each client token has a set of one or more capabilities associated with it, other than the `root` capability, which is only granted to human users.
 
 ## Web service calls and capabilities
 
@@ -49,6 +59,61 @@ Capabilities are the gates which web service calls enforce when a client makes a
 Every web service call to LogHarbour is authenticated. This means that the caller must have a record in the IAM integrated with LogHarbour, and must first authenticate herself using that IAM, and get a token which must be passed on to LogHarbour for every call. 
 
 When LogHarbour receives a request, it checks whether the calling user has the capability to perform the operation requested. Some calls require realm-level capabilities, others require app-level ones, still others may have even narrower constraints. Those WSC which require app-level capabilities will always accept an app as a parameter, and will match the calling user's capabilities against that app.
+
+## The client library
+
+LogHarbour provides client libraries, in Java and Go, to allow business applications to access the repository directly, perform some administrative functions, *etc*
+
+Some of the functions require a `master` handle, which is an opaque string. A `master` handle is tied to a realm, and is generated by a command-line utility running physically on the same server as LogHarbour.
+
+### `clientNew()`
+
+``` golang
+func Crux.clientNew(master, realm string, apps []string, caps []string) (token string, err error)
+```
+This function will take `master`, `realm`, `apps` and `cap` as parameters and create a new client record in LogHarbour.
+* `master`: an opaque string which authenticates the caller to LogHarbour as having the right to perform all user-management operations
+* `realm`: the realm for which the new client record is to be created
+* `apps`: an array of zero or more apps for which this client will be allowed access. Zero means that all access will extend across all apps in the realm.
+* `caps`: an array of one or more capabilities this client will possess. If these are app-specific capabilities, then they will apply for all the apps listed in `apps`
+
+The function will connect to the live LogHarbour service, update its data store, generate the client token and return it.
+
+The `realm` passed as parameter must match the realm tagged against the `master` token supplied.
+
+### `clientDelete()`
+
+``` golang
+func Crux.clientDelete(token string) (err error)
+```
+This function will take a client token and invalidate it. All subsequent attempts to make function calls with this client token will fail. There is no mechanism to revalidate or reactivate a deleted token.
+
+### `clientUpdate()`
+
+``` golang
+func Crux.clientUpdate(master, token string, apps []string, caps []string) (err error)
+```
+This function will update the apps and capabilities associated with an existing client token. This update will not be incremental, it will be analogous to an assignment statement, where the old associations will be completely replaced.
+
+* `master` is the opaque string which is provided by internal tools to provide function-level access to a realm's data
+* `token` is an opaque string, a client token returned by a previous `clientNew()` call
+* `apps`, `caps` have the same meanings and same rules as for `clientNew()`
+
+### `writeActivityLog()
+
+``` golang
+func Crux.writeActivityLog(token, app string, data any) (err error)
+```
+This function will be used by the business application code to write a log entry in the activity log.
+
+### `writeDataChgLog()`
+
+``` golang
+func Crux.writeDataChgLog(token, app string, data any) (err error)
+```
+This function will be used by the business application code to write a log entry in the data-change log.
+
+### `writeDebugLog()`
 
 ## Identity management
 
