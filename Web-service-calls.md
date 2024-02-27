@@ -92,73 +92,85 @@ The response will contain the result set of all matching records. This will sear
 
 #### Errors
 - **app_not_found**: The specified application identifier does not exist or is not recognized.
-- **invalid_days**: The number of days specified is not a valid integer or is out of the acceptable range.
+- **invalid_days**: The number of days specified is not a valid integer or is out of the acceptable range. This error will be present in all the log retrival web services.
 - **pagination_error**: An error occurred during the pagination process, possibly due to incorrect search_after_timestamp or search_after_docId. This will be present in all the log retrieval related requests. 
 
 
-# `show_unusualIPlog()`
+# getUnusualIPs()
 
-This call will pull out all logs which show activities with an unusual fromIP. The selection criterion of what is "unusual" is just statistical. The system may choose to select all IP addresses which each account for less than 1% of requests as "unusual".
+## Request
 
-## Request 
-- **app** (required): The application identifier
+- **app** (required): The application identifier.
 - **days** (required): The number of days to look back into the logs from the current date and time.
 
-## Response 
+## Response
 
 ### Processing
 
-```
-function findUnusualIPLogs(appID, days):
-    // Step 1: Aggregate logs by IP and count occurrences
-    aggregateLogsByIP(appID, days)
-    
-    // Step 2: Calculate total number of logs to find what 1% represents
-    totalLogs = calculateTotalLogs()
-    onePercentThreshold = totalLogs * 0.01
+```go
+function listUnusualIPs(appID, days):
+  # Aggregate logs by IP and count occurrences
+  aggregatedLogs = aggregateLogsByIP(appID, days)
+  
+  # Calculate total number of logs to find what 1% represents
+  nLogs = calculateTotalLogs(aggregatedLogs)
+  onePercentThreshold = nLogs * 0.01
 
-    // Step 3: Identify IPs with log counts less than the 1% threshold
-    unusualIPs = []
-    for each IP in aggregatedLogs:
-        if IP.count < onePercentThreshold:
-            unusualIPs.add(IP.address)
+  # Initialize an empty list to hold unusual IPs
+  unusualIPs = []
 
-    // Step 4: Fetch detailed logs for identified unusual IPs
-    unusualIPLogs = []
-    for each IP in unusualIPs:
-        logs = fetchLogsForIP(IP, appID, days)
-        unusualIPLogs.append(logs)
+  # For each IP in the aggregated logs
+  for each IP in aggregatedLogs do
+      # If the count of logs for this IP is less than the 1% threshold
+      if IP.count < onePercentThreshold:
+          unusualIPs.append(IP.address)
+  done
 
-    return unusualIPLogs
-
+  return unusualIPs
 ```
 
 ### Response Format
 
-The response will contain a result set of all matching records which have their sources as unusual IP addresses. This will search both activity logs and data-change logs and merge into a single timeline.
+```json
+{
+  "unusualIPs": ["203.123.4.1", "...", "..."]
+}
+```
+
+### Errors
+
+
+# getLogsForIP()
+
+## Request
+
+- **app** (required): The application identifier.
+- **ip** (required): The IP address for which logs are requested.
+- **days** (required): The number of days to look back into the logs from the current date and time.
+
+## Response
 
 ```json
 {
-  "status": "success",
   "logs": [
     {
       "when": "...",
       "who": "...",
       "app": "...",
-      "remoteIP": "...",
+      "remoteIP": "203.123.4.1",
       "type": "...",
       "msg": "...",
-      // Other fields from the document
-      "data": {
-      }
-    }
+      // rest of the fields
+      "data": {}
+    },
+    // Additional logs for the IP
   ]
 }
 ```
 
-### Errors 
+### Errors
 
-
+- **invalid_ip**: The specified IP address is not valid 
 
 # `show_highprilog()`
 
