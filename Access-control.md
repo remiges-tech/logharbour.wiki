@@ -69,7 +69,7 @@ Some of the functions require a `master` handle, which is an opaque string. A `m
 ### `clientNew()`
 
 ``` golang
-func Crux.clientNew(master, realm string, apps []string, caps []string) (token string, err error)
+func LogHarbour.clientNew(master, realm string, apps []string, caps []string) (token string, err error)
 ```
 This function will take `master`, `realm`, `apps` and `cap` as parameters and create a new client record in LogHarbour.
 * `master`: an opaque string which authenticates the caller to LogHarbour as having the right to perform all user-management operations
@@ -84,14 +84,14 @@ The `realm` passed as parameter must match the realm tagged against the `master`
 ### `clientDelete()`
 
 ``` golang
-func Crux.clientDelete(token string) (err error)
+func LogHarbour.clientDelete(token string) (err error)
 ```
 This function will take a client token and invalidate it. All subsequent attempts to make function calls with this client token will fail. There is no mechanism to revalidate or reactivate a deleted token.
 
 ### `clientUpdate()`
 
 ``` golang
-func Crux.clientUpdate(master, token string, apps []string, caps []string) (err error)
+func LogHarbour.clientUpdate(master, token string, apps []string, caps []string) (err error)
 ```
 This function will update the apps and capabilities associated with an existing client token. This update will not be incremental, it will be analogous to an assignment statement, where the old associations will be completely replaced.
 
@@ -99,21 +99,48 @@ This function will update the apps and capabilities associated with an existing 
 * `token` is an opaque string, a client token returned by a previous `clientNew()` call
 * `apps`, `caps` have the same meanings and same rules as for `clientNew()`
 
-### `writeActivityLog()
+### `writeActivityLog()`
 
 ``` golang
-func Crux.writeActivityLog(token, app string, data any) (err error)
+func LogHarbour.writeActivityLog(token, app string, data any) (err error)
 ```
 This function will be used by the business application code to write a log entry in the activity log.
 
 ### `writeDataChgLog()`
 
 ``` golang
-func Crux.writeDataChgLog(token, app string, data any) (err error)
+func LogHarbour.writeDataChgLog(token, app string, data any) (err error)
 ```
 This function will be used by the business application code to write a log entry in the data-change log.
 
 ### `writeDebugLog()`
+
+``` golang
+func LogHarbour.writeDebugLog(token, app string, data any) (err error)
+```
+This function will be used by the business application code to write a log entry in the debug log.
+
+### `appNew()`
+``` golang
+func LogHarbour.appNew(token, app string
+* `appUpdate()`
+* `appDelete()`
+* `appList()`
+
+### Managing capability assignments
+
+* `capGrant()`
+* `capRevoke()`
+* `capList()`
+* `capGet()`
+
+### Activating and deactivating various things
+
+* `userActivate()`
+* `userDeactivate()`
+* `Activate()`
+* `Deactivate()`
+
 
 ## Identity management
 
