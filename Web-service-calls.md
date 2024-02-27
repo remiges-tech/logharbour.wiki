@@ -9,13 +9,13 @@ This call will pull out all activities performed on a specific object instance o
 ## Request
 
 ### Parameters
-- **App** (required): The application identifier
-- **Who** (optional): The user identifier who performed the activity.
-- **Class** (optional): Class of the object on which the activity was performed.
-- **InstanceId** (optional): Instance ID of the object on which the activity was performed.
-- **Days** (required): The number of days to look back into the logs from the current date and time.
-- **Search_After_Timestamp** (optional): The timestamp from the last log entry of the previous batch. This should be used along with `Search_After_DocId` to fetch the next set of logs. This will be present in all the log retrieval related web services. 
-- **Search_After_DocId** (optional): The document ID from the last log entry of the previous batch. This ensures accurate pagination by specifying the exact point in the log sequence to continue fetching from. This will be present in all the log retrieval related web services. 
+- **app** (required): The application identifier
+- **who** (optional): The user identifier who performed the activity.
+- **class** (optional): Class of the object on which the activity was performed.
+- **instance_id** (optional): Instance ID of the object on which the activity was performed.
+- **days** (required): The number of days to look back into the logs from the current date and time.
+- **search_after_timestamp** (optional): The timestamp from the last log entry of the previous batch. This should be used along with `search_after_doc_id` to fetch the next set of logs. This will be present in all the log retrieval related web services. 
+- **search_after_doc_id** (optional): The document ID from the last log entry of the previous batch. This ensures accurate pagination by specifying the exact point in the log sequence to continue fetching from. This will be present in all the log retrieval related web services. 
 
 We'll start with the initial request and then show what a follow-up request would look like to paginate for more logs.
 
@@ -25,41 +25,42 @@ This is the first request to fetch the most recent activity logs without using "
 
 ```json
 {
-	"App": "OnlineStore",  
-	"Who": "jim",  
-	"Class": "Order", 
-	"InstanceId": "456", 
-	"Days": 7 
+	"app": "OnlineStore",  
+	"who": "jim",  
+	"class": "Order", 
+	"instance_id": "456", 
+	"days": 7 
 }
 ```
 
-- **App**: Mandatory. Specifies the application from which to retrieve logs.
-- **Who**: Optional. Specifies the user who performed the activities.
-- **Class** and **InstanceId**: Optional. Specifies the class of the object and the ID of the instance on which the activity was performed.
-- **Days**: Mandatory. Specifies the number of days back from the current date to fetch logs.
+- **app**: Mandatory. Specifies the application from which to retrieve logs.
+- **who**: Optional. Specifies the user who performed the activities.
+- **class** and **instance_id**: Optional. Specifies the class of the object and the ID of the instance on which the activity was performed.
+- **days**: Mandatory. Specifies the number of days back from the current date to fetch logs.
+```
 
 #### Follow-up Request 
 
-Assuming the last log entry from the initial batch had a timestamp of `"2023-02-25T14:00:00Z"` and a document ID of `"abc123"`, the follow-up request to fetch the next set of logs would include the "search after" parameters:
+Assuming the last log entry from the initial batch had a timestamp of `"2023-02-25T14:00:00Z"` and a document ID of `"Ux19bhs..."`, the follow-up request to fetch the next set of logs would include the "search after" parameters:
 
 ```json
 {
-	"App": "OnlineStore", 
-	"Who": "jim", 
-	"Class": "Order", 
-	"InstanceId": "456",
-	"Days": 7, 
-	"Search_After_Timestamp": "2023-03-20T13:00:00Z", 
-	"Search_After_DocId": "Ux19bhs..."
+	"app": "OnlineStore", 
+	"who": "jim", 
+	"class": "Order", 
+	"instance_id": "456",
+	"days": 7, 
+	"search_after_timestamp": "2023-02-25T14:00:00Z", 
+	"search_after_doc_id": "Ux19bhs..."
 }
-```
 
-- **Search_After_Timestamp** and **Search_After_DocId**: These new parameters are used to indicate the point in the log sequence from which to continue fetching logs. They are from the last log entry received in the previous request. 
+
+- **search_after_timestamp** and **search_after_doc_id**: These new parameters are used to indicate the point in the log sequence from which to continue fetching logs. They are from the last log entry received in the previous request. 
 
 #### Validations
 
-- The **App** and **Days** parameters are mandatory to ensure that the query is properly scoped.
-- The **Search_After_Timestamp** and **Search_After_DocId** must be used together if provided. 
+- The **app** and **days** parameters are mandatory to ensure that the query is properly scoped.
+- The **search_after_timestamp** and **search_after_doc_id** must be used together if provided. 
 
 ## Response
 
@@ -69,20 +70,20 @@ The response will contain the result set of all matching records. This will sear
 {
   "logs": [
     {
-      "When": "...",
-      "Who": "jim",
-      "App": "OnlineStore",
-      "System": "server1",
-      "Module": "Orders",
-      "Op": "Update",
-      "Type": "A",
-      "Class": "Order",
-      "InstanceId": "456",
-      "Status": "Success",
-      "Error": "...",
-      "RemoteIP": "...",
-      "Msg": "Order updated successfully",
-      "Data": {
+      "when": "...",
+      "who": "jim",
+      "app": "OnlineStore",
+      "system": "server1",
+      "module": "Orders",
+      "op": "Update",
+      "type": "A",
+      "class": "Order",
+      "instance_id": "456",
+      "status": "Success",
+      "error": "...",
+      "remote_ip": "...",
+      "msg": "Order updated successfully",
+      "data": {
         
       }
     }
@@ -93,7 +94,7 @@ The response will contain the result set of all matching records. This will sear
 #### Errors
 - **app_not_found**: The specified application identifier does not exist or is not recognized.
 - **invalid_days**: The number of days specified is not a valid integer or is out of the acceptable range.
-- **pagination_error**: An error occurred during the pagination process, possibly due to incorrect Search_After_Timestamp or Search_After_DocId. This will be present in all the log retrieval related requests. 
+- **pagination_error**: An error occurred during the pagination process, possibly due to incorrect search_after_timestamp or search_after_docId. This will be present in all the log retrieval related requests. 
 
 
 # `show_unusualIPlog()`
@@ -101,8 +102,8 @@ The response will contain the result set of all matching records. This will sear
 This call will pull out all logs which show activities with an unusual fromIP. The selection criterion of what is "unusual" is just statistical. The system may choose to select all IP addresses which each account for less than 1% of requests as "unusual".
 
 ## Request 
-- **App** (required): The application identifier
-- **Days** (required): The number of days to look back into the logs from the current date and time.
+- **app** (required): The application identifier
+- **days** (required): The number of days to look back into the logs from the current date and time.
 
 ## Response 
 
@@ -113,14 +114,14 @@ The response will contain a result set of all matching records which have their 
   "status": "success",
   "logs": [
     {
-      "When": "...",
-      "Who": "...",
-      "App": "...",
-      "RemoteIP": "...",
-      "Type": "...",
-      "Msg": "...",
+      "when": "...",
+      "who": "...",
+      "app": "...",
+      "remoteIP": "...",
+      "type": "...",
+      "msg": "...",
       // Other fields from the document
-      "Data": {
+      "data": {
       }
     }
   ]
@@ -163,9 +164,9 @@ function findUnusualIPLogs(appID, days):
 This call will pull out all log entries of priority higher than a certain low watermark.
 
 ## Request Parameters
-- **App** (required): The application identifier
-- **Pri** (required): The low watermark priority level. Log entries with this priority or higher will be returned.
-- **Days** (required): The number of days to look back into the logs from the current date and time.
+- **app** (required): The application identifier
+- **pri** (required): The low watermark priority level. Log entries with this priority or higher will be returned.
+- **days** (required): The number of days to look back into the logs from the current date and time.
 
 ## Response 
 
@@ -178,14 +179,14 @@ The response will be a JSON object containing an array of log entries that meet 
   "status": "success",
   "logs": [
     {
-      "When": "...",
-      "Who": "...",
-      "App": "...",
-      "RemoteIP": "...",
-      "Type": "...",
-      "Msg": "...",
+      "when": "...",
+      "who": "...",
+      "app": "...",
+      "remote_ip": "...",
+      "type": "...",
+      "msg": "...",
       // Other fields from the document
-      "Data": {
+      "data": {
       }
     }
   ]
@@ -202,11 +203,11 @@ The response will be a JSON object containing an array of log entries that meet 
 This call will show the data change history of an object by pulling out all log entries, either for an entire object or for one field of the object.
 
 ## Request 
-- **App** (required): The application identifier
-- **Class** (optional): Class of the object on which the activity was performed.
-- **InstanceId** (optional): Instance ID of the object on which the activity was performed.
-- **Field** (optional): The specific field name within the object for which change history is requested. 
-- **Days** (required): The number of days to look back into the logs from the current date and time.
+- **app** (required): The application identifier
+- **class** (optional): Class of the object on which the activity was performed.
+- **instance_id** (optional): Instance ID of the object on which the activity was performed.
+- **field** (optional): The specific field name within the object for which change history is requested. 
+- **days** (required): The number of days to look back into the logs from the current date and time.
 
 ## Response
 The response will include a timeline of log entries detailing the history of data changes for the specified object or field:
@@ -216,13 +217,13 @@ The response will include a timeline of log entries detailing the history of dat
 {
     "logs": [
         {
-            "When": "...",
-            "Who": "...",
-            "App": "...",
-            "RemoteIP": "...",
-            "Type": "...",
-            "Msg": "...",
-            "Data": {
+            "when": "...",
+            "who": "...",
+            "app": "...",
+            "remote_ip": "...",
+            "type": "...",
+            "msg": "...",
+            "data": {
                 "entity": "User",
                 "op": "Update",
                 "changes": [
@@ -238,7 +239,7 @@ The response will include a timeline of log entries detailing the history of dat
 }
 ```
 #### Filtering by Field Name
-When the optional `Field` parameter is provided, the service filters the change history to include only those logs where the specified field was altered. 
+When the optional `field` parameter is provided, the service filters the change history to include only those logs where the specified field was altered. 
 
 ### Errors
 
@@ -248,10 +249,10 @@ When the optional `Field` parameter is provided, the service filters the change 
 ***AUTHZ FOR THIS WILL PROBABLY NEED TO BE SOURCE IP BASED, NOT CAPABILITY BASED. WILL WE SUPPORT UNAUTHENTICATED ACCESS TO THIS WSC FROM AN AUTHORIZED IP ADDRESS?***
 
 ## Request
-- **App** (required): The application identifier
-- **Module** (required): The module identifier within the application
-- **Pri** (required): The low watermark priority level. Log entries with this priority or higher will be returned.
-- **TraceId** (optional): A specific trace identifier 
+- **app** (required): The application identifier
+- **module** (required): The module identifier within the application
+- **pri** (required): The low watermark priority level. Log entries with this priority or higher will be returned.
+- **trace_id** (optional): A specific trace identifier 
 
 ## Response
 The response will contain debug log entries that match the request criteria:
@@ -260,14 +261,14 @@ The response will contain debug log entries that match the request criteria:
 {
   "debugLogs": [
     {
-      "When": "...",
-      "App": "...",
-      "Module": "...",
-      "Pri": "...",
-      "Msg": "...",
-      "TraceId": "...",
+      "when": "...",
+      "app": "...",
+      "module": "...",
+      "pri": "...",
+      "msg": "...",
+      "trace_id": "...",
       // All the fields in the log entry
-      "Data": {
+      "data": {
       }
     }
   ]
