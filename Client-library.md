@@ -92,3 +92,40 @@ func LogHarbour.WriteDebugLog(client, app string, data any) (err error)
 ```
 This function will be used by the business application code to write a log entry in the debug log. The client must have `writelogs` capability for the `app` for which the entry is being inserted.
 
+## Log retrieval
+
+### `GetActivityLogs()`
+
+``` golang
+type GeneralLog_t struct {
+    ts          time.Time            // timestamp of record insertion as maintained by the repository
+    docid       string               // unique internally generated record ID
+    when        string               // timestamp of event as specified by the business application
+    who         string               // some identity information to identify whose action generated this entry
+    app         string               // the application ID of the app which generated this entry
+    system      string               // the system or server or container where this entry originated
+    module      string               // the sub-system of the application where this entry originated
+    op          string               // the operation which generated this entry, e.g. "vouchercreate" or "reportget"
+    type        string               // "A" for activity log, "D" for data change log
+    class       string               // the class of object on which this operation was done, e.g. "voucher" or "misreport"
+    instance    string               // a unique ID of one object instance of the class specified in "class"
+    status      string               // "success", "ok", "err", "failed", "aborted", or some such string
+    error       string               // any string which specifies an error which may have occured due to the operation
+    remoteIP    string               // the IP address of the system from where the operation was triggered
+    message     string               // any string which gives a message to indicate what was done
+    data        map[string]string    // a collection of attribute-value pairs of additional info
+}
+func LogHarbour.GetActivityLogs(client, app, who, class, instance, ndays, searchAfterTS, searchAfterDocID)
+                               (logs ActivityLog_t, err error)
+```
+where
+* `client`: mandatory, is the client token who is attempting to retrieve the data
+* `app`: optional, to extract log entries for just the app specified
+* `who`: optional, to extract log entries inserted only by actions performed by the specified user
+* `class`: optional, to extract logs related to objects of the specified class only
+* `instance`: optional, to extract logs only for a specific object instance. This parameter must be `nil` if `class` is not specified.
+* `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting in the past from the current date
+* `searchAfterTS`: optional. If specified, it indicates that only logs with timestamps older than the specified parameter must be retrieved
+* `searchAfterDocID`: optional. If specified, it indicates that only logs whose document IDs are earlier than the one specified must be retrieved.
+
+The response carries an array of up to `LOGHARBOUR_GETLOGS_MAXREC` entries, where the value of this parameter is a global configuration entry. Each entry has fields as mentioned in the annotated data structure definition above.
