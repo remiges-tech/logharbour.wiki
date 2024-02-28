@@ -111,13 +111,14 @@ type GeneralLog_t struct {
     type        string               // "A" for activity log, "C" for data change log, "D" for debug log
     class       string               // the class of object on which this operation was done, e.g. "voucher" or "misreport"
     instance    string               // a unique ID of one object instance of the class specified in "class"
+    pri         LogPri_t             // priority of the entry -- an enum
     status      string               // "success", "ok", "err", "failed", "aborted", or some such string
     error       string               // any string which specifies an error which may have occured due to the operation
     remoteIP    string               // the IP address of the system from where the operation was triggered
     message     string               // any string which gives a message to indicate what was done
     data        map[string]string    // a collection of attribute-value pairs of additional info
 }
-func LogHarbour.GetLogs(client, app, type, who, class, instance string, fromts, tots time.Time, ndays int, remoteIP string,
+func LogHarbour.GetLogs(client, app, type, who, class, instance string, fromts, tots time.Time, ndays int, remoteIP string, pri LogPri_t,
                                 searchAfterTS time.Time, searchAfterDocID string)
                                (logs []GeneralLog_t, nrec int, err error)
 ```
@@ -131,6 +132,7 @@ where
 * `fromts`, `tots`: optional, timestamps, to extract log entries whose `when` value falls in this time range.
 * `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
 * `remoteIP`: optional, an IP address in string form specifying the remote IP from where the operation was triggered which generated the log entry
+* `pri`: optional, specifies that only logs of priority equal to or higher than the value given here will be returned
 * `searchAfterTS`: optional. If specified, it indicates that only logs with timestamps older than the specified parameter must be retrieved
 * `searchAfterDocID`: optional. If specified, it indicates that only logs whose document IDs are earlier than the one specified must be retrieved.
 
@@ -142,6 +144,8 @@ The three parameters, `fromts`, `tots`, and `ndays` have inter-dependency as fol
 Under all circumstances, the response carries an array of up to `LOGHARBOUR_GETLOGS_MAXREC` entries. Each entry has fields as mentioned in the annotated data structure definition above.
 
 The client token specified must have `activitylogs` capability if activity logs are to be included in the response, `datachglogs` capability if data-change logs are to be included, and `debuglogs` capability if debug logs are to be included.
+
+Data-change logs have no priority. If `pri` is specified, the function excludes data-change logs from its result set.
 
 The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` the first time this function is called with a specific set of parameters. This call returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. The actual number of entries matching this request is returned in `nrecs`. If this number exceeds the value of `LOGHARBOUR_GETLOGS_MAXREC`, then the function is called again with exactly the same set of parameters but with specific values for these two parameters, which makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls, getting `LOGHARBOUR_GETLOGS_MAXREC` entries in every call.
 
