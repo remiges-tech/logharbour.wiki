@@ -16,9 +16,7 @@ Within a realm, LogHarbour allows the creation of one or more "apps" or applicat
 
 The right to do something on a LogHarbour system is called a "capability". LogHarbour supports a set of capabilities; each has a name. Some capabilities are realm-wide, others are per-app. If a user is assigned a capability, she can perform the corresponding operations. Querying the log repository is an app-level capability. Managing capabilities of users is a realm-level capability -- a user who has this capability can grant and revoke capabilities for any user in a realm.
 
-Note that the most fundamental operation performed on a LogHarbour instance is writing log entries into its repository, and this operation does not need any capability or access rights.
-
-## Human users and non-human "clients"
+## "Clients", not users
 
 Two types of entities connect to LogHarbour and perform operations on it. One type are human users. The other type are software applications. A human user has a username and password, and logs in using the login screen of the user management system. Once a human user logs in, his or her JWT is used to authenticate subsequent accesses to the LogHarbour web service calls.
 
