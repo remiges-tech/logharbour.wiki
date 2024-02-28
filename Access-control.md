@@ -4,6 +4,8 @@
 
 LogHarbour is designed from Day 1 to run as a shared service and maintain water-tight separation between organisations or user-groups, each of whom will have full access to manage their own LogHarbour data.
 
+The LogHarbour repository is stored in an ElasticSearch index. Each organisation or user-group gets their own index. Multiple indices may reside on a common set of servers.
+
 ## Of realms, users, applications and capabilities
 
 LogHarbour supports the idea of **realms**. A user is a member of one and only one realm. In the real world, a realm may map onto an organisation or a user group. If LogHarbour is operated as a SaaS service, a realm may map onto a customer.
@@ -91,3 +93,7 @@ The name `logharbour` will not be used as the `shortname` for any app -- it is r
 ## The client library
 
 LogHarbour comes with client libraries in Java and Go, so that business applications may build LogHarbour into their application code. The specs are given [in this page](Client-library). It is important to study that API to understand the authorisation model of LogHarbour clearly.
+
+## Immutability of logs
+
+LogHarbour does not export any interface to overwrite or modify any log entries. Short of breaking into the LogHarbour service or overcoming system security, no application has any means to change or delete any log entries, once written. There is no access capability or function in the API which provides such operations.
