@@ -96,6 +96,8 @@ This function will be used by the business application code to write a log entry
 
 ### `GetActivityLogs()`
 
+This function is the basic general purpose function to pull out log entries from the repository.
+
 ``` golang
 type GeneralLog_t struct {
     ts          time.Time            // timestamp of record insertion as maintained by the repository
@@ -115,17 +117,65 @@ type GeneralLog_t struct {
     message     string               // any string which gives a message to indicate what was done
     data        map[string]string    // a collection of attribute-value pairs of additional info
 }
-func LogHarbour.GetActivityLogs(client, app, who, class, instance, ndays, searchAfterTS, searchAfterDocID)
-                               (logs ActivityLog_t, err error)
+func LogHarbour.GetLogs(client, app, type, who, class, instance string, ndays int, remoteIP string,
+                                searchAfterTS time.Time, searchAfterDocID string)
+                               (logs []GeneralLog_t, err error)
 ```
 where
 * `client`: mandatory, is the client token who is attempting to retrieve the data
 * `app`: optional, to extract log entries for just the app specified
+* `type`: optional, `A` meaning activity logs, `D` meaning data-change logs, and omitted meaning both
 * `who`: optional, to extract log entries inserted only by actions performed by the specified user
 * `class`: optional, to extract logs related to objects of the specified class only
 * `instance`: optional, to extract logs only for a specific object instance. This parameter must be `nil` if `class` is not specified.
-* `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting in the past from the current date
+* `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
+* `remoteIP`: optional, an IP address in string form specifying the remote IP from where the operation was triggered which generated the log entry
 * `searchAfterTS`: optional. If specified, it indicates that only logs with timestamps older than the specified parameter must be retrieved
 * `searchAfterDocID`: optional. If specified, it indicates that only logs whose document IDs are earlier than the one specified must be retrieved.
 
 The response carries an array of up to `LOGHARBOUR_GETLOGS_MAXREC` entries, where the value of this parameter is a global configuration entry. Each entry has fields as mentioned in the annotated data structure definition above.
+
+The client token specified must have `activitylogs` capability.
+
+The `searchAfterTS` and `searchAfterDocID` parameters are `nil` the first time this function is called with a specific set of parameters. This returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. If the actual number of entries matching this request exceeds this limit, then the function is called again with exactly the same set of parameters but with specified values for these two parameters, which makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls.
+
+### `GetUnusualIP()`
+
+This function will go through the logs of the last `ndays` days which match the search criteria, and pull out all the remote IP addresses which account for a low enough percentage of the total to be treated as unusual or suspicious.
+
+``` golang
+func LogHarbour.GetUnusualIP(client, app, who, class, op string, ndays int, unusualpercent float32) (unusualIPs []string, err error)
+```
+where
+* `client` is the client token which authorises the call to the function
+* `app`: optional, the application ID whose matching log entries must be searched
+* `who`: optional, the user identity whose log entries must be searched
+* `class`: optional, the class of entities whose log entries must be searched
+* `op`: optional, the operation which triggered the generation of the log entries which must be searched. This parameter may carry a meaningful value only if `class` has been specified, and will be ignored if `class` is `nil`.
+* `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date. If this is omitted, then the most recent `LOGHARBOUR_GETLOG_MAXREC` log entries will be processed
+* `unusualpercent`: mandatory, specifies the percent upper limit of an IP address' occurrence in the list of remote IPs for it to be considered "unusual". Typical values will range between 0.5 and 5.0. A value above 50 will be rejected and the function will return with an error.
+
+The processing will require that the client have `activitylogs`, `datachglogs` or `report` capabilities
+
+```
+function listUnusualIPs(filtering parameters, ndays, unusualpercent):
+  # Aggregate logs by IP and count occurrences
+  aggregatedIPs = select remoteIPs of log entries matching the request parameters
+  
+  # Calculate total number of logs to find what 1% represents
+  var PercentThreshold float = count_of(aggregatedIPs) * unusualpercent / 100.0
+  if PercentThreshold < 1, then PercentThreshold = 1, endif
+
+  # Initialize an empty list to hold unusual IPs
+  unusualIPs = []
+
+  # For each IP in the aggregated IP list
+  for each IP in aggregatedIPs do
+      # If the count of logs for this IP is less than the threshold
+      if IP.count <= onePercentThreshold:
+          unusualIPs.append(IP.address)
+  done
+
+  return unusualIPs
+```
+The response will return a list of "unusual" IP addresses from all the matching log entries.
