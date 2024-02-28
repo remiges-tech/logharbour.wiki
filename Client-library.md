@@ -65,6 +65,8 @@ This function will be used by the business application code to write a log entry
 
 An app in LogHarbour is supposed to map onto a business application, or a sub-system of a business application. All log entries are tagged with the apps they belong to, and access to logs for querying is also controlled on a per-app basis.
 
+The master token of your realm must be supplied to call any of these functions.
+
 ### `AppNew()`
 
 ``` golang
