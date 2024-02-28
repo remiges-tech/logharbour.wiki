@@ -90,4 +90,4 @@ The name `logharbour` will not be used as the `shortname` for any app -- it is r
 
 ## The client library
 
-LogHarbour comes with client libraries in Java and Go, so that business applications may build LogHarbour into their application code. The specs are given [in this page](Client-library)
+LogHarbour comes with client libraries in Java and Go, so that business applications may build LogHarbour into their application code. The specs are given [in this page](Client-library). It is important to study that API to understand the authorisation model of LogHarbour clearly.
