@@ -86,7 +86,7 @@ The name `logharbour` will not be used as the `shortname` for any app -- it is r
 * `token`: the opaque string which represents this client
 * `apps`: an array with the list of apps for which this client has access
 * `caps`: an array of capabilities which this client holds
-* `setat`: mandatory, timestamp, the time at which the `capGrant()` was called
+* `setat`: mandatory, timestamp, the time at which the `ClientNew()` or last `ClientUpdate()` was called
 
 ## The client library
 
