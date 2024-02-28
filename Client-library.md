@@ -94,7 +94,7 @@ This function will be used by the business application code to write a log entry
 
 ## Log retrieval
 
-### `GetActivityLogs()`
+### `GetLogs()`
 
 This function is the basic general purpose function to pull out log entries from the repository.
 
