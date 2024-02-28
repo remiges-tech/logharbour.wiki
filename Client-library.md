@@ -36,31 +36,6 @@ This function will update the apps and capabilities associated with an existing 
 * `client` is the client token returned by a previous `ClientNew()` call
 * `apps`, `caps` have the same meanings and same rules as for `ClientNew()`
 
-## Writing log entries
-
-These functions are needed to write log entries into the various logs of LogHarbour.
-
-### `WriteActivityLog()`
-
-``` golang
-func LogHarbour.WriteActivityLog(client, app string, data any) (err error)
-```
-This function will be used by the business application code to write a log entry in the activity log. The client must have `writelogs` capability for the `app` for which the entry is being inserted.
-
-### `WriteDataChgLog()`
-
-``` golang
-func LogHarbour.WriteDataChgLog(client, app string, data any) (err error)
-```
-This function will be used by the business application code to write a log entry in the data-change log.  The client must have `writelogs` capability for the `app` for which the entry is being inserted.
-
-### `WriteDebugLog()`
-
-``` golang
-func LogHarbour.WriteDebugLog(client, app string, data any) (err error)
-```
-This function will be used by the business application code to write a log entry in the debug log. The client must have `writelogs` capability for the `app` for which the entry is being inserted.
-
 ## App management
 
 An app in LogHarbour is supposed to map onto a business application, or a sub-system of a business application. All log entries are tagged with the apps they belong to, and access to logs for querying is also controlled on a per-app basis.
@@ -91,4 +66,29 @@ This function will be used by a business application to delete `app` by specifyi
 func LogHarbour.AppList(client) (apps []string, err error)
 ```
 This function will be used by a business application to retrieve the list of apps under a realm. The `client` parameter may carry the master token for a realm, or any client token which has the `report` capability.
+
+## Writing log entries
+
+These functions are needed to write log entries into the various logs of LogHarbour.
+
+### `WriteActivityLog()`
+
+``` golang
+func LogHarbour.WriteActivityLog(client, app string, data any) (err error)
+```
+This function will be used by the business application code to write a log entry in the activity log. The client must have `writelogs` capability for the `app` for which the entry is being inserted.
+
+### `WriteDataChgLog()`
+
+``` golang
+func LogHarbour.WriteDataChgLog(client, app string, data any) (err error)
+```
+This function will be used by the business application code to write a log entry in the data-change log.  The client must have `writelogs` capability for the `app` for which the entry is being inserted.
+
+### `WriteDebugLog()`
+
+``` golang
+func LogHarbour.WriteDebugLog(client, app string, data any) (err error)
+```
+This function will be used by the business application code to write a log entry in the debug log. The client must have `writelogs` capability for the `app` for which the entry is being inserted.
 
