@@ -54,7 +54,9 @@ type GeneralLog_t struct {
     message     string               // any string which gives a message to indicate what was done
     data        map[string]string    // a collection of attribute-value pairs of additional info
 }
-func LogHarbour.GetLogs(querytoken, app, type, who, class, instance string, fromts, tots time.Time, ndays int, remoteIP string, pri LogPri_t,
+func LogHarbour.GetLogs(querytoken, app, type, who, class, instance string,
+                                fromts, tots time.Time, ndays int,
+                                remoteIP string, pri LogPri_t,
                                 searchAfterTS time.Time, searchAfterDocID string)
                                (logs []GeneralLog_t, nrec int, err error)
 ```
@@ -81,15 +83,32 @@ Under all circumstances, the response carries an array of up to `LOGHARBOUR_GETL
 
 The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` the first time this function is called with a specific set of parameters. This call returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. The actual number of entries matching this request is returned in `nrecs`. If this number exceeds the value of `LOGHARBOUR_GETLOGS_MAXREC`, then the function may be called again with exactly the same set of parameters but with specific values for `searchAfterTS` and `searchAfterDocID`. This makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls, getting up to `LOGHARBOUR_GETLOGS_MAXREC` entries in every call.
 
+The `GeneralLog_t` data type has a field called `data`, which is a hashmap. Most of the attributes and their values specified in the log entries have an attribute name and a value, and can thus be loaded into `data` as an attr-value pair. In the specific case of data-change logs, the change in the value of an field is captured as a set of three fields in the log entry:
+* `field`: the name of the field whose value has changed
+* `old`: the old value of the field
+* `new`: the new value
+
+Therefore, for each change in value, up to three attributes need to be reported back in the `data` hashmap. In that case, if
+* `field: "totalprice"`
+* `old: "1289"`
+* `new: "1540"`
+then this can be captured as
+* `totalprice.name="totalprice"`
+* `totalprice.old="1289"`
+* `totalprice.new="1540"`
+
+
 ### `GetSet()`
 
 This function gets a set of values for an attribute from the log entries specified. This is a faceted search for one attribute.
 
 ``` golang
-func LogHarbour.GetSet(client, app, type, who, class, instance string, fromts, tots time.Time, ndays int, remoteIP string,
-                       pri LogPri_t, setattr string)
+func LogHarbour.GetSet(client, app, type, who, class, instance string,
+                       fromts, tots time.Time, ndays int,
+                       remoteIP string, pri LogPri_t, setattr string)
                       (setvalues map[string]int, err error)
 ```
+where
 * `querytoken`: mandatory, is the query token of the realm
 * `app`: optional, to extract log entries for just the app specified
 * `type`: optional, `A` meaning activity logs, `C` meaning data-change logs, `D` meaning debug logs, and omitted meaning all three
@@ -100,16 +119,17 @@ func LogHarbour.GetSet(client, app, type, who, class, instance string, fromts, t
 * `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
 * `remoteIP`: optional, an IP address in string form specifying the remote IP from where the operation was triggered which generated the log entry
 * `pri`: optional, specifies that only logs of priority equal to or higher than the value given here will be returned. If this parameter is present in the call, then data-change log entries are omitted from the result, because those log entries have no priority.
-* `setattr`: mandatory, the name of the attribute whose values are requested in the form of a set
+* `setattr`: mandatory, the name of the attribute whose values are requested in the form of a set. The attribute named can only be one of those which have discrete values, *i.e.* they are conceptually enumerated types. There is no point attempting to perform this operation on an attribute whose values are continuously variable, *e.g.* `when` or `message`. It makes sense only calling this operation for attributes which have a finite number of discrete values, *e.g.* `pri`, `op`, `instance`, `app`, `type`, `status`, `remoteIP`, *etc*. The function will internally do a sanity check that only one of these attributes has been named, and if not, will return an error.
 
-The function will look through the log entries which match the query parameters, and will pull out the values of the attribute whose name is specified in `setattr`. It will load these into a hashmap called `setvalues` where each key will be one unique value of that attribute, and the value of that key will be the count of occurrences of that value in the log entries.
+The function will look through the log entries which match the query parameters, and will pull out the values of the attribute whose name is specified in `setattr`. It will create a frequency table of occurrences of the values of this attribute, and load these into a hashmap called `setvalues` where each key will be one unique value of that attribute, and the value of that key will be the count of occurrences of that value in the log entries.
 
-### `AppList()`
+### `GetApps()`
 ``` golang
-func LogHarbour.AppList(querytoken) (apps []string, err error)
+func LogHarbour.GetApps(querytoken) (apps []string, err error)
 ```
 This function will be used by a business application to retrieve the list of apps under a realm. The response will carry an array of apps. An app is a one-word string, and is an attribute of every log entry. This data will be pulled out from the log entries in the repository, and making a unique set out of them. If there are no log entries in the repository at this time, the array will be of zero length.
 
+This function is a wrapper on top of `GetSet()`.
 
 ### `GetUnusualIP()`
 
@@ -153,4 +173,6 @@ function GetUnusualIP(filtering parameters, ndays, unusualpercent):
 
   return unusualIPs
 ```
+This function will internally use `GetSet()`.
+
 The response will return a list of "unusual" IP addresses from all the matching log entries.
