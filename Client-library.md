@@ -79,16 +79,30 @@ The three parameters, `fromts`, `tots`, and `ndays` have inter-dependency as fol
 
 Under all circumstances, the response carries an array of up to `LOGHARBOUR_GETLOGS_MAXREC` entries. Each entry has fields as mentioned in the annotated data structure definition above.
 
-The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` the first time this function is called with a specific set of parameters. This call returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. The actual number of entries matching this request is returned in `nrecs`. If this number exceeds the value of `LOGHARBOUR_GETLOGS_MAXREC`, then the function is called again with exactly the same set of parameters but with specific values for these two parameters, which makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls, getting `LOGHARBOUR_GETLOGS_MAXREC` entries in every call.
+The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` the first time this function is called with a specific set of parameters. This call returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. The actual number of entries matching this request is returned in `nrecs`. If this number exceeds the value of `LOGHARBOUR_GETLOGS_MAXREC`, then the function may be called again with exactly the same set of parameters but with specific values for `searchAfterTS` and `searchAfterDocID`. This makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls, getting up to `LOGHARBOUR_GETLOGS_MAXREC` entries in every call.
 
 ### `GetSet()`
 
-This function gets a set of values for an attribute from the log entries specified.
+This function gets a set of values for an attribute from the log entries specified. This is a faceted search for one attribute.
 
 ``` golang
-func LogHarbour.GetSet(client, app, type, who, class, instance string, fromts, tots time.Time, ndays int, remoteIP string, pri LogPri_t,
-                                searchAfterTS time.Time, searchAfterDocID string)
+func LogHarbour.GetSet(client, app, type, who, class, instance string, fromts, tots time.Time, ndays int, remoteIP string,
+                       pri LogPri_t, setattr string)
+                      (setvalues map[string]int, err error)
 ```
+* `querytoken`: mandatory, is the query token of the realm
+* `app`: optional, to extract log entries for just the app specified
+* `type`: optional, `A` meaning activity logs, `C` meaning data-change logs, `D` meaning debug logs, and omitted meaning all three
+* `who`: optional, to extract log entries inserted only by actions performed by the specified user
+* `class`: optional, to extract logs related to objects of the specified class only
+* `instance`: optional, to extract logs only for a specific object instance. This parameter must be `nil` if `class` is not specified.
+* `fromts`, `tots`: optional, timestamps, to extract log entries whose `when` value falls in this time range.
+* `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
+* `remoteIP`: optional, an IP address in string form specifying the remote IP from where the operation was triggered which generated the log entry
+* `pri`: optional, specifies that only logs of priority equal to or higher than the value given here will be returned. If this parameter is present in the call, then data-change log entries are omitted from the result, because those log entries have no priority.
+* `setattr`: mandatory, the name of the attribute whose values are requested in the form of a set
+
+The function will look through the log entries which match the query parameters, and will pull out the values of the attribute whose name is specified in `setattr`. It will load these into a hashmap called `setvalues` where each key will be one unique value of that attribute, and the value of that key will be the count of occurrences of that value in the log entries.
 
 ### `AppList()`
 ``` golang
