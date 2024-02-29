@@ -6,6 +6,8 @@ LogHarbour's software is in four parts:
 * an ElasticSearch cluster hosting one or more indexes (databases)
 * some administrative utilities, which are command-line programs run on demand
 
+Multiple business applications running on multiple servers can all pump log entries into their respective LogHarbour repositories, but these repositories may be hosted on a common cluster of servers and managed with a single writer daemon.
+
 ## The ElasticSearch database
 
 The database runs on a cluster of three or more servers, and organises data in multiple indexes. An index is dedicated for each realm. (For details about realms see [the page on access controls](Access-control).)
