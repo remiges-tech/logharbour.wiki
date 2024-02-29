@@ -13,9 +13,24 @@ Every time a new realm is created
 * a new ElasticSearch index is created,
 * replication is set up for this index across the cluster of servers so that at least three copies are stored of each record.
 * Two roles are created on the index, one for full read-write access to the index and one for read-only access.
-* The read-write role's access credentials are appended to other data to create a string, this string is encrypted with a shared key known only to ElasticSearch (this shared key is referred to as the token encryption key), and the final encrypted string is base64-encoded. The final output is called the write token for the realm.
-* The read-only role's access credentials are appended to other data to create a string, and it is base64-encoded. This final base64-encoded output is called the query token for the realm.
+* The read-write role's access credentials are appended to the realm ID and other data to create a string, this string is encrypted with a shared key known only to ElasticSearch (this shared key is referred to as the token encryption key), and the final encrypted string is base64-encoded. The final output is called the write token for the realm.
+* The read-only role's access credentials are appended to the realm ID, index URI and other data to create a string, and it is base64-encoded. This final base64-encoded output is called the query token for the realm.
 * The realm-creation tools write the write token and query token for the realm to an output file, so that they may be shared with the business application which intends to use this new realm in LogHarbour.
 * The two tokens, plus data about the index and servers, are all written to a special internal ElasticSearch index which holds only internal meta-data for LogHarbour's internal use. (For details of this data, see [Master data for authorisation](Access-control#master-data-for-authorisation).)
 
-A 
+At this point, the LogHarbour index for the new realm is ready for use.
+
+## The client library
+
+This library has functions which (a) queue log entries for eventual insertion into the ElasticSearch index, and (b) query the index to extract logs for display or analysis.
+
+All functions which queue log entries for insertion require the write token for the realm, and all functions which query the log repository require the query token.
+
+When a client library function needs to queue a message for eventual insertion, it writes a record in the local Kafka stream where the first field is the write token.
+
+When a function needs to query the repository, it base64-decodes the query token and parses the resultant string. From the parsed data, it extracts
+* the URI needed to connect to one of the servers which host the index which belongs to it
+* the identity of the index which belongs to its realm
+* the access credentials for read-only access to the index
+
+Using this information, it connects to the index, fires the query and pulls out the result needed.
