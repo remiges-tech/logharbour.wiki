@@ -54,7 +54,7 @@ type GeneralLog_t struct {
     message     string               // any string which gives a message to indicate what was done
     data        map[string]string    // a collection of attribute-value pairs of additional info
 }
-func LogHarbour.GetLogs(querytoken, app, type, who, class, instance string,
+func LogHarbour.GetLogs(querytoken, app, type, who, class, instance, op string,
                                 fromts, tots time.Time, ndays int,
                                 remoteIP string, pri LogPri_t,
                                 searchAfterTS time.Time, searchAfterDocID string)
@@ -67,6 +67,7 @@ where
 * `who`: optional, to extract log entries inserted only by actions performed by the specified user
 * `class`: optional, to extract logs related to objects of the specified class only
 * `instance`: optional, to extract logs only for a specific object instance. This parameter must be `nil` if `class` is not specified.
+* `op`: optional, extract log entries which carry this specific value in their `op` field
 * `fromts`, `tots`: optional, timestamps, to extract log entries whose `when` value falls in this time range.
 * `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
 * `remoteIP`: optional, an IP address in string form specifying the remote IP from where the operation was triggered which generated the log entry
@@ -104,7 +105,7 @@ then this can be captured as
 This function gets a set of values for an attribute from the log entries specified. This is a faceted search for one attribute.
 
 ``` golang
-func LogHarbour.GetSet(client, app, type, who, class, instance string,
+func LogHarbour.GetSet(client, app, type, who, class, instance, op string,
                        fromts, tots time.Time, ndays int,
                        remoteIP string, pri LogPri_t, setattr string)
                       (setvalues map[string]int, err error)
@@ -116,6 +117,7 @@ where
 * `who`: optional, to extract log entries inserted only by actions performed by the specified user
 * `class`: optional, to extract logs related to objects of the specified class only
 * `instance`: optional, to extract logs only for a specific object instance. This parameter must be `nil` if `class` is not specified.
+* `op`: optional, extract log entries which carry this specific value in their `op` field
 * `fromts`, `tots`: optional, timestamps, to extract log entries whose `when` value falls in this time range.
 * `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
 * `remoteIP`: optional, an IP address in string form specifying the remote IP from where the operation was triggered which generated the log entry
