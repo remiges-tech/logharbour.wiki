@@ -92,6 +92,7 @@ Therefore, for each change in value, up to three attributes need to be reported 
 * `field: "totalprice"`
 * `old: "1289"`
 * `new: "1540"`
+
 then this can be captured as
 * `totalprice.name="totalprice"`
 * `totalprice.old="1289"`
