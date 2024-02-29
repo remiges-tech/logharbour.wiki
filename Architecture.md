@@ -7,4 +7,15 @@ LogHarbour's software is in three parts:
 
 ## The ElasticSearch database
 
-The database runs on a cluster of three or more servers, and organises data in multiple indexes. An index is dedicated for each realm. (For details about realms see [the page on access controls](Access-control)
+The database runs on a cluster of three or more servers, and organises data in multiple indexes. An index is dedicated for each realm. (For details about realms see [the page on access controls](Access-control).)
+
+Every time a new realm is created
+* a new ElasticSearch index is created,
+* replication is set up for this index across the cluster of servers so that at least three copies are stored of each record.
+* Two roles are created on the index, one for full read-write access to the index and one for read-only access.
+* The read-write role's access credentials are appended to other data to create a string, this string is encrypted with a shared key known only to ElasticSearch (this shared key is referred to as the token encryption key), and the final encrypted string is base64-encoded. The final output is called the write token for the realm.
+* The read-only role's access credentials are appended to other data to create a string, and it is base64-encoded. This final base64-encoded output is called the query token for the realm.
+* The realm-creation tools write the write token and query token for the realm to an output file, so that they may be shared with the business application which intends to use this new realm in LogHarbour.
+* The two tokens, plus data about the index and servers, are all written to a special internal ElasticSearch index which holds only internal meta-data for LogHarbour's internal use. (For details of this data, see [Master data for authorisation](Access-control#master-data-for-authorisation).)
+
+A 
