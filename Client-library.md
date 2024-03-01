@@ -51,7 +51,7 @@ The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` 
 The `LogEntry` data type has a field called `data`, which is of type `any`. When a log entry is retrieved, the type of the `data` field will always be `string`, and it will hold a JSON data structure. The structure of this JSON block is fixed for data-change log entries and for debug log entries. But for activity log entries, there is no fixed structure. The caller will have to convert this JSON block into an appropriate Go data structure using an unmarshalling operation on an entry-by-entry basis.
 
 For data-change log JSON blocks, the utility function `JSONtoDataChg()` has been provided. The data structure which gets loaded is `ChangeInfo` (see https://pkg.go.dev/github.com/remiges-tech/logharbour/logharbour#ChangeInfo) which refers to `ChangeDetail`
-For debug JSON blocks, the `JSONtoDebug()` function has been provided. The data structure which gets loaded after the unmarshalling is `DebugInfo` (see https://pkg.go.dev/github.com/remiges-tech/logharbour/logharbour#DebugInfo)
+For debug JSON blocks, the `JSONtoDebug()` function has been provided. The data structure which gets loaded after the unmarshalling is `DebugInfo` (see https://pkg.go.dev/github.com/remiges-tech/logharbour/logharbour#DebugInfo) However, those data structures cannot be directly used for unmarshalling. The utility functions use very similar data structures called `ChangeDetailOut` and `DebugInfoOut` to get the data out of the JSON blocks, because the `any` types in the original structures now are replaced by `string` types for unmarshalling.
 
 ### `GetSet()`
 
