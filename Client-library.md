@@ -15,31 +15,14 @@ The Go library for writing log entries already exists. Check https://pkg.go.dev/
 
 This function is the general purpose function to fetch log entries from the activity logs and data-change logs in the repository.
 
+See https://pkg.go.dev/github.com/remiges-tech/logharbour/logharbour#LogEntry for the data structure definition for a single log entry.
+
 ``` golang
-type GeneralLog_t struct {
-    ts          time.Time            // timestamp of record insertion as maintained by LogHarbour
-    docid       string               // unique internally generated record ID
-    when        string               // timestamp of event as specified by the business application
-    who         string               // some identity information to identify whose action generated this entry
-    app         string               // the application ID of the app which generated this entry
-    system      string               // the system or server or container where this entry originated
-    module      string               // the sub-system of the application where this entry originated
-    op          string               // the operation which generated this entry, e.g. "vouchercreate" or "reportget"
-    type        string               // "A" for activity log, "C" for data change log, "D" for debug log
-    class       string               // the class of object on which this operation was done, e.g. "voucher" or "misreport"
-    instance    string               // a unique ID of one object instance of the class specified in "class"
-    pri         LogPri_t             // priority of the entry -- an enum. A data-change log entry has no priority.
-    status      string               // "success", "ok", "err", "failed", "aborted", or some such string
-    error       string               // any string which specifies an error which may have occured due to the operation
-    remoteIP    string               // the IP address of the system from where the operation was triggered
-    message     string               // any string which gives a message to indicate what was done
-    data        map[string]string    // a collection of attribute-value pairs of additional info
-}
 func LogHarbour.GetLogs(querytoken, app, type, who, class, instance, op string,
                                 fromts, tots time.Time, ndays int,
                                 remoteIP string, pri LogPri_t,
                                 searchAfterTS time.Time, searchAfterDocID string)
-                               (logs []GeneralLog_t, nrec int, err error)
+                               (logs []LogEntry, nrec int, err error)
 ```
 where
 * `querytoken`: mandatory, is the query token of the realm
