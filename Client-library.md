@@ -99,6 +99,10 @@ then this can be captured as
 * `totalprice.old="1289"`
 * `totalprice.new="1540"`
 
+Sometimes, the old and new "value" is not a scalar value but a JSON object. Therefore, this sort of thing is possible:
+* `members.name="members"`
+* `members.old="[ \"greaterbank\", \"bigmoneybank\" ]"`
+* `members.new="[ \"greaterbank\", \"bigmoneybank\", "smallsavingsbank\" ]"`
 
 ### `GetSet()`
 
