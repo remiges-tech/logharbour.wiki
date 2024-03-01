@@ -104,6 +104,8 @@ Sometimes, the old and new "value" is not a scalar value but a JSON object. Ther
 * `members.old="[ \"greaterbank\", \"bigmoneybank\" ]"`
 * `members.new="[ \"greaterbank\", \"bigmoneybank\", "smallsavingsbank\" ]"`
 
+where both `old` and `new` are JSON data structures.
+
 ### `GetSet()`
 
 This function gets a set of values for an attribute from the log entries specified. This is a faceted search for one attribute.
