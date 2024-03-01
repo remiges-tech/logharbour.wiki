@@ -48,27 +48,9 @@ Under all circumstances, the response carries an array of up to `LOGHARBOUR_GETL
 
 The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` the first time this function is called with a specific set of parameters. This call returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. The actual number of entries matching this request is returned in `nrecs`. If this number exceeds the value of `LOGHARBOUR_GETLOGS_MAXREC`, then the function may be called again with exactly the same set of parameters but with specific values for `searchAfterTS` and `searchAfterDocID`. This makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls, getting up to `LOGHARBOUR_GETLOGS_MAXREC` entries in every call.
 
-The `LogEntry` data type has a field called `data`, which is a hashmap. Most of the attributes and their values specified in the log entries have an attribute name and a value, and can thus be loaded into `data` as an attr-value pair. In the specific case of data-change logs, the change in the value of an field is captured as a set of three fields in the log entry:
-* `field`: the name of the field whose value has changed
-* `old`: the old value of the field
-* `new`: the new value
+The `LogEntry` data type has a field called `data`, which is of type `any`. When a log entry is retrieved, the type of the `data` field will always be `string`, and it will hold a JSON data structure. The structure of this JSON block is fixed for data-change log entries and for debug log entries. But for activity log entries, there is no fixed structure. The caller will have to convert this JSON block into an appropriate Go data structure using an unmarshalling operation on an entry-by-entry basis.
 
-Therefore, for each change in value, up to three attributes need to be reported back in the `data` hashmap. In that case, if
-* `field: "totalprice"`
-* `old: "1289"`
-* `new: "1540"`
-
-then this can be captured as
-* `totalprice.name="totalprice"`
-* `totalprice.old="1289"`
-* `totalprice.new="1540"`
-
-Sometimes, the old and new "value" is not a scalar value but a JSON object. Therefore, this sort of thing is possible:
-* `members.name="members"`
-* `members.old="[ \"greaterbank\", \"bigmoneybank\" ]"`
-* `members.new="[ \"greaterbank\", \"bigmoneybank\", "smallsavingsbank\" ]"`
-
-where both `old` and `new` are JSON data structures.
+For data-change log JSON blocks, the utility function `JSONtoDataChg()` has been provided and for debug JSON blocks, the `JSONtoDebug()` function has been provided.
 
 ### `GetSet()`
 
