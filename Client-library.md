@@ -48,7 +48,7 @@ Under all circumstances, the response carries an array of up to `LOGHARBOUR_GETL
 
 The `searchAfterTS` and `searchAfterDocID` parameters must have the value `nil` the first time this function is called with a specific set of parameters. This call returns at most `LOGHARBOUR_GETLOGS_MAXREC` entries. The actual number of entries matching this request is returned in `nrecs`. If this number exceeds the value of `LOGHARBOUR_GETLOGS_MAXREC`, then the function may be called again with exactly the same set of parameters but with specific values for `searchAfterTS` and `searchAfterDocID`. This makes the function skip the earlier block(s) of entries and fetch only the next set. This way, the same function can retrieve a large data set over multiple calls, getting up to `LOGHARBOUR_GETLOGS_MAXREC` entries in every call.
 
-The `GeneralLog_t` data type has a field called `data`, which is a hashmap. Most of the attributes and their values specified in the log entries have an attribute name and a value, and can thus be loaded into `data` as an attr-value pair. In the specific case of data-change logs, the change in the value of an field is captured as a set of three fields in the log entry:
+The `LogEntry` data type has a field called `data`, which is a hashmap. Most of the attributes and their values specified in the log entries have an attribute name and a value, and can thus be loaded into `data` as an attr-value pair. In the specific case of data-change logs, the change in the value of an field is captured as a set of three fields in the log entry:
 * `field`: the name of the field whose value has changed
 * `old`: the old value of the field
 * `new`: the new value
