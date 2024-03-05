@@ -56,7 +56,7 @@ For debug JSON blocks, the `JSONtoDebug()` function has been provided. The data 
 This function gets a set of values for an attribute from the log entries specified. This is a faceted search for one attribute.
 
 ``` golang
-func LogHarbour.GetSet(client, app, type, who, class, instance, op string,
+func LogHarbour.GetSet(querytoken, app, type, who, class, instance, op string,
                        fromts, tots time.Time, ndays int,
                        remoteIP string, pri LogPri_t, setattr string)
                       (setvalues map[string]int, err error)
@@ -90,18 +90,16 @@ This function is a wrapper on top of `GetSet()`.
 This function will go through the logs of the last `ndays` days which match the search criteria, and pull out all the remote IP addresses which account for a low enough percentage of the total to be treated as unusual or suspicious.
 
 ``` golang
-func LogHarbour.GetUnusualIP(client, app, who, class, op string, ndays int, unusualpercent float32) (unusualIPs []string, err error)
+func LogHarbour.GetUnusualIP(querytoken, app, who, class, op string, ndays int, unusualpercent float32) (unusualIPs []string, err error)
 ```
 where
-* `client` is the client token which authorises the call to the function
+* `querytoken` is the query token for the realm
 * `app`: optional, the application ID whose matching log entries must be searched
 * `who`: optional, the user identity whose log entries must be searched
 * `class`: optional, the class of entities whose log entries must be searched
 * `op`: optional, the operation which triggered the generation of the log entries which must be searched. This parameter may carry a meaningful value only if `class` has been specified, and will be ignored if `class` is `nil`.
 * `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date. If this is omitted, then the most recent `LOGHARBOUR_GETLOG_MAXREC` log entries will be processed
 * `unusualpercent`: mandatory, specifies the percent upper limit of an IP address' occurrence in the list of remote IPs for it to be considered "unusual". Typical values will range between 0.5 and 5.0. A value above 50 will be rejected and the function will return with an error.
-
-The processing will require that the client have `activitylogs`, `datachglogs` or `report` capabilities
 
 ```
 function GetUnusualIP(filtering parameters, ndays, unusualpercent):
