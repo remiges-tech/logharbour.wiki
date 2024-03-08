@@ -136,7 +136,7 @@ The response will return a list of "unusual" IP addresses from all the matching 
 
 ### `GetChanges()`
 
-This function reads only the data-change log and gets the changes done on one object instance, or one field of one object, over a time period.
+This function reads only the data-change log and gets the changes done on one object instance, or one field of one object, over a time period. The output will be the log entries, with all fields per entry, which record any change in the given object instance (or field of object). Therefore, typically, the oldest log entry returned will be the one where the object instance was created. Subsequent entries, sorted from oldest to newest, will report log entries where the object instance had some values modified. The last entry may (or may not) report a deletion of the object.
 
 ``` golang
 func LogHarbour.GetChanges(querytoken, app, who, class, instance, field string,
