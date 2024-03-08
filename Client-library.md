@@ -75,6 +75,11 @@ where
 * `pri`: optional, specifies that only logs of priority equal to or higher than the value given here will be returned. If this parameter is present in the call, then data-change log entries are omitted from the result, because those log entries have no priority.
 * `setattr`: mandatory, the name of the attribute whose values are requested in the form of a set. The attribute named can only be one of those which have discrete values, *i.e.* they are conceptually enumerated types. There is no point attempting to perform this operation on an attribute whose values are continuously variable, *e.g.* `when` or `message`. It makes sense only calling this operation for attributes which have a finite number of discrete values, *e.g.* `pri`, `op`, `instance`, `app`, `type`, `status`, `remoteIP`, *etc*. The function will internally do a sanity check that only one of these attributes has been named, and if not, will return an error.
 
+The three parameters, `fromts`, `tots`, and `ndays` have inter-dependency as follows:
+* If `fromts` and `tots` are specified, then `tots` must be after `fromts`.
+* If  either or both of `fromts` and `tots` is specified, then `ndays` is ignored.
+* If just `fromts` is specified, it means that the log entries from the given `fromts` timestamp till the current time will be examined. If only `tots` is specified, then log entries from the oldest log entry till the given timestamp will be examined.
+
 The function will look through the log entries which match the query parameters, and will pull out the values of the attribute whose name is specified in `setattr`. It will create a frequency table of occurrences of the values of this attribute, and load these into a hashmap called `setvalues` where each key will be one unique value of that attribute, and the value of that key will be the count of occurrences of that value in the log entries.
 
 ### `GetApps()`
@@ -128,3 +133,27 @@ function GetUnusualIP(filtering parameters, ndays, unusualpercent):
 This function will internally use `GetSet()`.
 
 The response will return a list of "unusual" IP addresses from all the matching log entries.
+
+### `GetChanges()`
+
+This function reads only the data-change log and gets the changes done on one object instance, or one field of one object, over a time period.
+
+``` golang
+func LogHarbour.GetChanges(querytoken, app, who, class, instance, field string,
+                       fromts, tots time.Time, ndays int)
+                      (logs []LogEntry, err error)
+```
+where
+* `querytoken`: mandatory, is the query token of the realm
+* `app`: mandatory, identifies the app whose logs will be examined for these changes
+* `class`: mandatory, to extract logs related to objects of the specified class only
+* `instance`: mandatory, to specify the object instance whose changes are being extracted
+* `field`: optional, the name of a field whose changes are to be extracted
+* `fromts`, `tots`: optional, timestamps, to extract log entries whose `when` value falls in this time range.
+* `ndays`: optional, an integer specifying how many days back in time the retrieval must attempt, counting backwards in time from the current date
+* `logs`: will be an array of zero or more log entries which will report changes done to the object instance or the named field of the object instance which is being examined
+
+The three parameters, `fromts`, `tots`, and `ndays` have inter-dependency as follows:
+* If `fromts` and `tots` are specified, then `tots` must be after `fromts`.
+* If  either or both of `fromts` and `tots` is specified, then `ndays` is ignored.
+* If just `fromts` is specified, it means that the log entries from the given `fromts` timestamp till the current time will be examined. If only `tots` is specified, then log entries from the oldest log entry till the given timestamp will be examined.
