@@ -157,3 +157,5 @@ The three parameters, `fromts`, `tots`, and `ndays` have inter-dependency as fol
 * If `fromts` and `tots` are specified, then `tots` must be after `fromts`.
 * If  either or both of `fromts` and `tots` is specified, then `ndays` is ignored.
 * If just `fromts` is specified, it means that the log entries from the given `fromts` timestamp till the current time will be examined. If only `tots` is specified, then log entries from the oldest log entry till the given timestamp will be examined.
+
+The function will pull out log entries which refer to the specific object instance as identified by `class` and `instance`. If `field` is also supplied, the function will only pull out log entries which record a change to the field named. Typically, data-change logs have one entry for the creation of an object instance, therefore this log entry will be there in the result set of the function in all cases. Further log entries will be present as per the changes recorded. There is typically a log entry inserted when an object is deleted or permanently deactivated. Such log entries will be present in the result if no specific `field` was named in the parameters.
