@@ -117,23 +117,52 @@ function listUnusualIPs(appID, days):
   onePercentThreshold = nLogs * 0.01
 
   # Initialize an empty list to hold unusual IPs
-  unusualIPs = []
+  unusualIPs = []IPLocation
 
   # For each IP in the aggregated logs
   for each IP in aggregatedLogs do
       # If the count of logs for this IP is less than the 1% threshold
-      if IP.count < onePercentThreshold:
-          unusualIPs.append(IP.address)
+      if IP.count < onePercentThreshold
+          iplocation = getIPLocation(IP.address)
+          unusualIPs.append(iplocation)
   done
 
   return unusualIPs
+
+type IPLocation struct {
+    ipaddr   string
+    city     string
+    country  string
+    lat      float64
+    long     float64
+}
+
+func getIPLocation(IP.address) IPLocation {
+    // github.com/oschwald/geoip2-golang
+    ip := net.ParseIP("81.2.69.142")
+    record, err := db.City(ip)
+    iplocation = build IPLocation from record
+    return iplocation 
+}
 ```
 
 ### Response Format
 
 ```json
 {
-  "unusualIPs": ["203.123.4.1", "...", "..."]
+  "unusualIPs": [
+    {
+      "ipaddr": "203.123.4.1",
+      "country": "India",
+      "city": "Mumbai",
+      "lat": "19.076090",
+      "long": "72.877426"
+    },
+    {
+      "ipaddr": "...",
+      ...
+    }
+  ]
 }
 ```
 
