@@ -108,7 +108,7 @@ The response will contain the result set of all matching records. This will sear
 ### Processing
 
 ```go
-function listUnusualIPs(appID, days):
+func listUnusualIPs(appID, days) {
   # Aggregate logs by IP and count occurrences
   aggregatedLogs = aggregateLogsByIP(appID, days)
   
@@ -128,6 +128,7 @@ function listUnusualIPs(appID, days):
   done
 
   return unusualIPs
+}
 
 type IPLocation struct {
     ipaddr   string
