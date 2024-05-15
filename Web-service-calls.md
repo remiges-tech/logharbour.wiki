@@ -139,7 +139,7 @@ type IPLocation struct {
 
 func getIPLocation(IP.address) IPLocation {
     // github.com/oschwald/geoip2-golang
-    ip := net.ParseIP("81.2.69.142")
+    ip := net.ParseIP(IP.address)
     record, err := db.City(ip)
     iplocation = build IPLocation from record
     return iplocation 
